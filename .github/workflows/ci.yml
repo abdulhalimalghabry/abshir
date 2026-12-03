@@ -32,6 +32,7 @@ jobs:
       - name: Localizations are up to date
         run: |
           (cd packages/l10n && flutter gen-l10n)
+          dart format -l 120 packages/l10n/lib/src/generated
           git diff --exit-code packages/l10n/lib/src/generated
 
       - name: Format
