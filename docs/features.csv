@@ -1,0 +1,120 @@
+feature,area,priority,original,clone,notes
+Phone number sign-in with SMS OTP,customer-auth,must,inferred,no,S04 S05 Firebase Auth; test SMS delivery to +251 and +254
+Guest browsing before sign-in,customer-auth,should,inferred,no,Abshir: sign-in forced only at checkout
+Language picker (en sw am om so),customer-onboarding,must,no,no,S02 Abshir addition; Ethiopic font fallback
+Zone picker Moyale-KE / Moyale-ET,customer-onboarding,must,observed,no,S02 region selector
+Onboarding carousel,customer-onboarding,could,inferred,no,S03
+Location permission with manual fallback,customer-address,must,inferred,no,S07 data safety lists location
+Map pin address picker,customer-address,must,inferred,no,S08
+Landmark + directions on address,customer-address,must,no,no,S09 Abshir addition for weak street addressing
+Saved addresses CRUD,customer-address,must,inferred,no,S32
+Out-of-zone detection,customer-address,must,public,partial,Zone.contains + ZoneRepository.resolve in domain/fake; no S41 UI yet
+Home feed with location header,customer-discovery,must,observed,partial,"M0: header, search entry, nearby list with loading/empty/error. Banners, categories, offers: M2"
+Category icon row,customer-discovery,must,observed,no,S10 original photos only
+Promo banner carousel,customer-discovery,should,observed,no,S10 content from admin A11
+Offers-for-you dish carousel with discount badge,customer-discovery,should,observed,no,S10 DishCard
+Popular brands row,customer-discovery,could,observed,no,S10
+Store list sorted by distance and open status,customer-discovery,must,observed,partial,sorted open-first then distance; fake data until Firebase (M1)
+Campaign landing pages with sections,customer-discovery,could,observed,no,S11
+Share store or campaign deep link,customer-discovery,could,observed,no,S40
+Search restaurants and dishes,customer-search,must,observed,no,S12 S13 tokens in v1 then Algolia
+Recent and popular searches,customer-search,should,inferred,no,S12
+Sort by and cuisine filters,customer-search,must,observed,no,S14 chips observed
+Free delivery and offers toggles,customer-search,should,observed,no,S14
+Store page with rating ETA distance fee min order,customer-menu,must,observed,no,S16 fields observed on store cards
+Sticky menu category tabs,customer-menu,must,inferred,no,S16
+Closed or busy store handling,customer-menu,must,inferred,no,S16 status streamed
+Item options with required modifier groups,customer-menu,must,observed,no,S17 Partner app has Modifiers tab
+Favourite restaurants,customer-menu,should,inferred,no,S35
+Local persisted cart single store,customer-cart,must,inferred,partial,Cart domain model with merge/replace rules + tests; no UI or on-device persistence yet
+Server re-pricing of cart (quote),customer-cart,must,inferred,partial,"rules implemented in fake engine (min order, radius, closed, cross-zone); Cloud Function in M1"
+Minimum order progress,customer-cart,must,observed,no,Min. order shown on store cards
+Delivery or pickup choice,customer-checkout,should,observed,no,Partner app shows Pick up orders
+Cash on delivery,customer-payment,must,no,no,Abshir addition; mandatory at launch
+M-Pesa STK Push (Kenya),customer-payment,must,no,no,Abshir addition; Daraja API
+Telebirr / M-PESA ET (Ethiopia),customer-payment,should,no,no,Abshir addition; confirm API access
+Card payments,customer-payment,could,review,no,reviews mention card payments
+Wallet balance and refunds to wallet,customer-payment,should,review,no,S33 reviews mention wallet refunds
+Vouchers apply at checkout,customer-promo,should,observed,no,S21 Vouchers category and After voucher label
+Voucher wallet,customer-promo,should,observed,no,S34
+Idempotent place order,customer-checkout,must,inferred,partial,idempotency key honoured by fake engine; server version in M1
+Order confirmation screen,customer-order,must,inferred,no,S23
+Live order status stepper,customer-tracking,must,public,no,S24 website promises real-time tracking
+Live rider map location,customer-tracking,must,public,no,RTDB riderLocations
+Call rider,customer-tracking,must,inferred,no,tel link v1
+Delivery PIN at hand-over,customer-tracking,must,no,partial,PIN check enforced in fake engine; AbPinCodeDisplay built; screens in M1/M2
+Cancel before restaurant accepts,customer-order,must,inferred,no,cancelOrder
+Order history with reorder,customer-order,must,inferred,no,S25 S26
+Rate food and rider,customer-order,should,inferred,no,S27 Partner has Customer review
+Report missing or wrong items with photos,customer-support,must,review,no,S29
+Refund escalation to platform ops,customer-support,must,no,no,Abshir fix for refund disputes in reviews
+Help centre FAQ,customer-support,should,public,no,S28
+Support chat tickets,customer-support,should,public,no,S30 24/7 support claim
+Notifications inbox,customer-account,could,inferred,no,S36
+Push notifications for order status,customer-account,must,inferred,no,FCM
+Delete account,customer-account,must,observed,no,S38 data safety allows deletion
+Low-data mode,customer-account,should,no,no,Abshir addition
+Force and soft update,customer-app,must,inferred,no,S43 Remote Config
+Offline banner and retry,customer-app,must,inferred,no,S42
+Referral invite,customer-promo,could,no,no,S44
+Scheduled orders,customer-order,could,no,no,Abshir recommendation
+Merchant onboarding application,partner,must,public,no,R02 Onboard my store on website
+Orders board with New Preparing Ready tabs and badges,partner,must,observed,partial,R03 live board with tab counts; Refund tab in M3
+Accept with countdown and auto-reject timeout,partner,must,observed,partial,countdown shown on Accept; server auto-reject task in M1
+Loud repeating new-order alarm,partner,must,inferred,no,R03
+Manual or auto accept mode,partner,must,observed,no,R05 Manual-accepting chip
+Delivery type tags platform merchant pickup,partner,must,observed,yes,AbPartnerOrderCard tags
+Large order tag,partner,should,observed,yes,flagged at 10+ items
+Reject order with reason and mark sold out,partner,must,inferred,no,R06
+Mark ready and extend prep time,partner,must,observed,partial,Mark ready works; extend prep in M1
+Refund queue with 48h window and timeline,partner,should,observed,no,R07
+Approve reject appeal refund,partner,should,observed,no,R08 Appeal chip observed
+Item availability toggles,partner,must,observed,no,R09
+Item editor,partner,must,inferred,no,R10
+Modifier groups editor,partner,must,observed,no,R11
+Menu categories with counts,partner,must,observed,no,R12
+Menu preview as customer,partner,could,observed,no,R13
+Photo quality tip and items-without-photos filter,partner,could,observed,no,R09
+Violated and Recommended item flags,partner,should,observed,no,R09 admin moderation
+Dashboard today earnings orders cancellations,partner,must,observed,no,R14
+Store status Open Busy Closed,partner,must,observed,no,R15
+Multi-store switcher,partner,could,observed,no,R03 R14 store dropdown
+Performance analytics with earnings breakdown,partner,should,observed,no,R16 commission promotion expense
+Opening hours and store settings,partner,must,observed,no,R18
+Customer reviews with reply,partner,should,observed,no,R19
+Report download,partner,could,observed,no,R20
+Academy and help centre,partner,could,observed,no,R21 R22
+Merchant promotions builder,partner,could,observed,no,R26 Promotions tab
+Offline alert fallback by SMS or call,partner,should,no,no,Abshir addition
+Tablet landscape layout,partner,should,no,no,Abshir addition
+Rider registration with documents,rider,must,public,no,D03 requirements from courier FAQ
+Application status and rejection reasons,rider,must,public,no,D04
+Mandatory training with quiz gate,rider,should,observed,no,D05 D06 Traffic Safety Course
+Online offline toggle with background GPS,rider,must,observed,partial,toggle wired to repository; GPS foreground service in M1
+Order offer sheet with fee bonus timer accept reject,rider,must,observed,no,D07
+Multiple offers switcher,rider,could,observed,no,D07 numbered chips
+Automatic dispatch to nearest suitable rider,rider,must,public,no,dispatchOrder; FAQ lists criteria
+Navigation hand-off to Google Maps,rider,must,public,no,D09 D11
+Arrived picked-up delivered stage buttons,rider,must,inferred,no,D09-D12
+Pickup item checklist,rider,should,no,no,Abshir fix for missing items
+Customer unreachable 10-minute wait timer,rider,should,public,no,D12
+Issue picker with fixed categories,rider,must,observed,no,D13
+Support chat with photo proof,rider,should,public,no,D14 spillage photo rule
+Income with fee on-time and campaign breakdown,rider,must,public,no,D15
+Withdraw to mobile money,rider,must,public,no,D16 twice-weekly free withdrawals
+COD cash ledger and deposits,rider,must,no,no,D23 Abshir addition
+Rewards programmes page,rider,could,public,no,D17
+Performance reminders and appeal centre,rider,could,public,no,D18 D19
+Delete account with 14-day block,rider,should,public,no,D21
+Admin live dashboard,admin,must,no,no,A02
+Admin order monitor reassign cancel refund,admin,must,no,no,A03 A04
+Merchant and rider approvals,admin,must,no,no,A05 A07
+Zones fees and commission config,admin,must,no,no,A12
+Payouts and settlements,admin,should,no,no,A13
+Vouchers campaigns and banners admin,admin,should,no,no,A11
+Support ticket desk,admin,should,no,no,A09 A10
+Prize draws such as order-and-win-a-car,promo,skip,observed,skip,lottery regulation in KE and ET
+Flash deals gamification,promo,skip,observed,skip,not needed for a small market at launch
+Grocery and retail (Keemart),scope,skip,observed,skip,separate product line
+3PL fleet company portal,scope,skip,public,skip,not relevant to Moyale at launch
+Public merchant API integration,scope,skip,public,skip,later if POS partners appear

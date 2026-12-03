@@ -1,0 +1,232 @@
+rules_version = '2';
+// DRAFT for Abshir (see docs/architecture.md §3). Copy into the project at build time
+// and cover every match block with emulator tests before production.
+// Principle: deny by default; all status/money fields are written only by Cloud Functions (Admin SDK bypasses rules).
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- helpers ----------
+    function signedIn() { return request.auth != null; }
+    function uid() { return request.auth.uid; }
+    function claims() { return request.auth.token; }
+    function role() { return claims().get('role', {}); }
+    function isAdmin() { return signedIn() && role().get('admin', null) is string; }
+    function isRider() { return signedIn() && role().get('rider', false) == true; }
+    function isStoreMember(storeId) {
+      return signedIn() && storeId in claims().get('storeIds', []);
+    }
+    function onlyChanges(fields) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
+    }
+    function onlyHas(fields) { return request.resource.data.keys().hasOnly(fields); }
+    function isMap(v) { return v is map; }
+    function serverNow(field) { return request.resource.data[field] == request.time; }
+
+    // ---------- zones, campaigns, vouchers, content (public read, admin via Functions) ----------
+    match /zones/{zoneId}            { allow read: if true;       allow write: if false; }
+    match /campaigns/{id}            { allow read: if true;       allow write: if false; }
+    match /vouchers/{id}             { allow read: if signedIn(); allow write: if false; }
+    match /contentDocs/{id}          { allow read: if true;       allow write: if false; }
+    match /trainingCourses/{id}      { allow read: if isRider() || isAdmin(); allow write: if false; }
+
+    // ---------- users ----------
+    match /users/{userId} {
+      allow read: if signedIn() && (uid() == userId || isAdmin());
+      allow create: if false;  // created by users.bootstrap
+      allow update: if signedIn() && uid() == userId
+        && onlyChanges(['name', 'email', 'language', 'notificationPrefs', 'defaultAddressId', 'updatedAt'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 60
+        && request.resource.data.language in ['en', 'sw', 'am', 'om', 'so']
+        && serverNow('updatedAt');
+      allow delete: if false;
+
+      match /addresses/{id} {
+        allow read, delete: if signedIn() && uid() == userId;
+        allow create, update: if signedIn() && uid() == userId
+          && onlyHas(['label', 'customLabel', 'geo', 'geohash', 'zoneId', 'landmark', 'directions',
+                      'building', 'floor', 'phone', 'createdAt', 'updatedAt'])
+          && request.resource.data.label in ['home', 'work', 'other']
+          && request.resource.data.geo is latlng
+          && request.resource.data.landmark is string
+          && request.resource.data.landmark.size() > 0 && request.resource.data.landmark.size() <= 120
+          && request.resource.data.get('directions', '').size() <= 300
+          && exists(/databases/$(database)/documents/zones/$(request.resource.data.zoneId));
+      }
+      match /favourites/{storeId} {
+        allow read, delete: if signedIn() && uid() == userId;
+        allow create: if signedIn() && uid() == userId && onlyHas(['createdAt']) && serverNow('createdAt');
+      }
+      match /notifications/{id} {
+        allow read: if signedIn() && uid() == userId;
+        allow update: if signedIn() && uid() == userId && onlyChanges(['read']) && request.resource.data.read == true;
+      }
+      match /walletTx/{id}  { allow read: if signedIn() && (uid() == userId || isAdmin()); allow write: if false; }
+      match /vouchers/{id}  { allow read: if signedIn() && uid() == userId;                allow write: if false; }
+    }
+
+    // ---------- stores & menus ----------
+    match /stores/{storeId} {
+      allow read: if true;  // public catalogue (commercial fields are not secret but see note in architecture §3.2)
+      // Staff may edit presentation fields only; status/acceptMode go through callables (timers, audit).
+      allow update: if isStoreMember(storeId)
+        && onlyChanges(['name', 'description', 'cuisines', 'photos', 'phone', 'openingHours', 'holidays',
+                        'prepTimeMins', 'minOrderMinor', 'deliveryRadiusKm', 'landmark', 'updatedAt'])
+        && request.resource.data.prepTimeMins is int
+        && request.resource.data.prepTimeMins >= 5 && request.resource.data.prepTimeMins <= 120
+        && request.resource.data.minOrderMinor is int && request.resource.data.minOrderMinor >= 0
+        && serverNow('updatedAt');
+      allow create, delete: if false;
+
+      match /members/{memberId} {
+        allow read: if isStoreMember(storeId) || isAdmin();
+        allow write: if false;
+      }
+      match /categories/{id} {
+        allow read: if true;
+        allow create, update: if isStoreMember(storeId)
+          && onlyHas(['name', 'sort', 'schedule', 'isActive', 'createdAt', 'updatedAt'])
+          && isMap(request.resource.data.name) && request.resource.data.sort is int;
+        allow delete: if isStoreMember(storeId);
+      }
+      match /items/{id} {
+        allow read: if true;
+        allow create: if isStoreMember(storeId) && validItem() && request.resource.data.flags.violated == false;
+        allow update: if isStoreMember(storeId) && validItem()
+          && request.resource.data.flags.violated == resource.data.flags.violated   // only admin moderates
+          && request.resource.data.get('searchTokens', []) == resource.data.get('searchTokens', []);
+        allow delete: if false;  // soft delete via deletedAt
+      }
+      match /modifierGroups/{id} {
+        allow read: if true;
+        allow create, update: if isStoreMember(storeId)
+          && onlyHas(['name', 'required', 'min', 'max', 'options', 'createdAt', 'updatedAt'])
+          && request.resource.data.min is int && request.resource.data.max is int
+          && request.resource.data.min >= 0 && request.resource.data.max >= request.resource.data.min
+          && request.resource.data.options is list && request.resource.data.options.size() <= 40;
+        allow delete: if isStoreMember(storeId);
+      }
+      match /dailyStats/{day} {
+        allow read: if isStoreMember(storeId) || isAdmin();
+        allow write: if false;
+      }
+
+      function validItem() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['categoryId', 'name', 'description', 'priceMinor', 'currency', 'photo', 'thumb',
+                                 'modifierGroupIds', 'isAvailable', 'availabilitySchedule', 'sort', 'flags',
+                                 'searchTokens', 'createdAt', 'updatedAt', 'deletedAt'])
+          && isMap(d.name) && d.priceMinor is int && d.priceMinor > 0 && d.priceMinor <= 100000000
+          && d.currency in ['KES', 'ETB'] && d.isAvailable is bool
+          && d.modifierGroupIds is list && d.modifierGroupIds.size() <= 10;
+      }
+    }
+
+    match /merchantApplications/{id} {
+      allow create: if signedIn() && request.resource.data.applicantId == uid()
+        && request.resource.data.status == 'submitted';
+      allow read: if signedIn() && (resource.data.applicantId == uid() || isAdmin());
+      allow update, delete: if false;
+    }
+
+    // ---------- orders (Functions-only writes) ----------
+    match /orders/{orderId} {
+      allow read: if signedIn() && (
+        resource.data.customerId == uid()
+        || isStoreMember(resource.data.storeId)
+        || resource.data.riderId == uid()
+        || isAdmin());
+      allow write: if false;
+
+      match /events/{id} {
+        allow read: if signedIn() && (
+          get(/databases/$(database)/documents/orders/$(orderId)).data.customerId == uid()
+          || isStoreMember(get(/databases/$(database)/documents/orders/$(orderId)).data.storeId)
+          || get(/databases/$(database)/documents/orders/$(orderId)).data.riderId == uid()
+          || isAdmin());
+        allow write: if false;
+      }
+      match /private/{doc} {   // delivery PIN: customer only
+        allow read: if signedIn() && get(/databases/$(database)/documents/orders/$(orderId)).data.customerId == uid();
+        allow write: if false;
+      }
+    }
+    match /quotes/{id}           { allow read: if signedIn() && resource.data.customerId == uid(); allow write: if false; }
+    match /paymentAttempts/{id}  { allow read: if isAdmin(); allow write: if false; }
+    match /idempotency/{id}      { allow read, write: if false; }
+    match /counters/{id}         { allow read, write: if false; }
+
+    // ---------- riders & dispatch ----------
+    match /riders/{riderId} {
+      allow read: if signedIn() && (uid() == riderId || isAdmin());
+      allow create: if signedIn() && uid() == riderId
+        && request.resource.data.approval == 'draft'
+        && onlyHas(['zoneId', 'name', 'phone', 'photo', 'vehicleType', 'plate', 'approval', 'payout', 'createdAt', 'updatedAt'])
+        && request.resource.data.vehicleType in ['motorbike', 'bicycle', 'foot', 'car'];
+      allow update: if signedIn() && uid() == riderId
+        && (resource.data.approval in ['draft', 'needs_docs']
+              ? onlyChanges(['name', 'photo', 'vehicleType', 'plate', 'payout', 'zoneId', 'updatedAt'])
+              : onlyChanges(['photo', 'payout', 'updatedAt']));
+      allow delete: if false;
+
+      match /documents/{type} {
+        allow read: if signedIn() && (uid() == riderId || isAdmin());
+        allow create, update: if signedIn() && uid() == riderId
+          && get(/databases/$(database)/documents/riders/$(riderId)).data.approval in ['draft', 'needs_docs']
+          && type in ['licence', 'vehicle_registration', 'national_id', 'selfie', 'work_permit']
+          && onlyHas(['type', 'storagePath', 'expiresAt', 'status', 'updatedAt'])
+          && request.resource.data.status == 'uploaded';
+      }
+      match /dailyEarnings/{day}     { allow read: if signedIn() && (uid() == riderId || isAdmin()); allow write: if false; }
+      match /cashLedger/{id}         { allow read: if signedIn() && (uid() == riderId || isAdmin()); allow write: if false; }
+      match /trainingResults/{id}    { allow read: if signedIn() && (uid() == riderId || isAdmin()); allow write: if false; }
+    }
+    match /offers/{id} {
+      allow read: if signedIn() && (resource.data.riderId == uid() || isAdmin());
+      allow write: if false;
+    }
+    match /reminders/{id} {
+      allow read: if signedIn() && (resource.data.riderId == uid() || isAdmin());
+      allow write: if false;
+    }
+    match /appeals/{reminderId} {  // doc ID = reminderId → one appeal per reminder
+      allow read: if signedIn() && (resource.data.riderId == uid() || isAdmin());
+      allow create: if isRider() && request.resource.data.riderId == uid()
+        && get(/databases/$(database)/documents/reminders/$(reminderId)).data.riderId == uid()
+        && get(/databases/$(database)/documents/reminders/$(reminderId)).data.appealable == true
+        && request.resource.data.status == 'open'
+        && request.resource.data.text is string && request.resource.data.text.size() <= 1000;
+      allow update, delete: if false;
+    }
+
+    // ---------- support, refunds, reviews ----------
+    match /refundRequests/{id} {
+      allow read: if signedIn() && (resource.data.customerId == uid() || isStoreMember(resource.data.storeId) || isAdmin());
+      allow write: if false;
+    }
+    match /tickets/{ticketId} {
+      allow read: if signedIn() && (resource.data.from.uid == uid() || isAdmin());
+      allow write: if false;
+      match /messages/{id} {
+        function ticket() { return get(/databases/$(database)/documents/tickets/$(ticketId)).data; }
+        allow read: if signedIn() && (ticket().from.uid == uid() || isAdmin());
+        allow create: if signedIn() && (ticket().from.uid == uid() || isAdmin())
+          && request.resource.data.authorId == uid()
+          && onlyHas(['authorRole', 'authorId', 'text', 'attachments', 'createdAt'])
+          && request.resource.data.text.size() <= 2000
+          && request.resource.data.attachments.size() <= 5
+          && serverNow('createdAt');
+      }
+    }
+    match /reviews/{orderId} {
+      allow read: if resource.data.visible == true || isAdmin()
+        || (signedIn() && (resource.data.customerId == uid() || isStoreMember(resource.data.storeId)));
+      allow write: if false;
+    }
+
+    // ---------- finance & audit ----------
+    match /ledger/{id}    { allow read: if isAdmin(); allow write: if false; }
+    match /payouts/{id}   { allow read: if signedIn() && (resource.data.partyId == uid() || isStoreMember(resource.data.partyId) || isAdmin()); allow write: if false; }
+    match /auditLog/{id}  { allow read: if isAdmin(); allow write: if false; }
+  }
+}

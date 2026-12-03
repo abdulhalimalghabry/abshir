@@ -1,0 +1,51 @@
+name: ci
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.7
+          cache: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install workspace
+        run: flutter pub get
+
+      - name: Design tokens are generated from tokens.json
+        run: |
+          dart run tools/gen_tokens.dart
+          dart format -l 120 packages/ui/lib/src/tokens
+          git diff --exit-code packages/ui/lib/src/tokens
+
+      - name: Colour contrast (WCAG AA)
+        run: python tools/contrast.py docs/design/tokens.json
+
+      - name: Localizations are up to date
+        run: |
+          (cd packages/l10n && flutter gen-l10n)
+          git diff --exit-code packages/l10n/lib/src/generated
+
+      - name: Format
+        run: dart format -l 120 --set-exit-if-changed packages apps tools
+
+      - name: Analyze
+        run: |
+          for d in packages/core packages/data packages/l10n packages/ui packages/ui/example apps/customer apps/partner apps/rider apps/admin; do
+            echo "::group::analyze $d"; (cd $d && flutter analyze --fatal-infos) || exit 1; echo "::endgroup::"
+          done
+
+      - name: Test
+        run: |
+          (cd packages/core && dart test)
+          for d in packages/data packages/ui/example apps/customer apps/partner apps/rider apps/admin; do
+            echo "::group::test $d"; (cd $d && flutter test) || exit 1; echo "::endgroup::"
+          done

@@ -1,0 +1,240 @@
+{
+  "@@locale": "en",
+  "appName": "Abshir",
+  "slogan": "Good Food • A Brighter Day",
+  "actionContinue": "Continue",
+  "actionRetry": "Try again",
+  "actionCancel": "Cancel",
+  "actionSave": "Save",
+  "actionClose": "Close",
+  "actionSeeAll": "See all",
+  "actionClear": "Clear",
+  "actionApply": "Apply",
+  "actionReset": "Reset",
+  "actionContactSupport": "Contact support",
+  "navHome": "Home",
+  "navSearch": "Search",
+  "navOrders": "Orders",
+  "navAccount": "Account",
+  "navMenu": "Menu",
+  "navStore": "Store",
+  "navInsights": "Insights",
+  "navMore": "More",
+  "searchHint": "Search dishes or restaurants",
+  "searchLabel": "Search restaurants and dishes",
+  "deliverTo": "Deliver to",
+  "setLocation": "Set your location",
+  "storeOpen": "Open",
+  "storeBusy": "Busy",
+  "storeClosed": "Closed",
+  "storeBusyLonger": "Busy · longer wait",
+  "storeOpensAt": "Opens {time}",
+  "@storeOpensAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "storeNew": "New on Abshir",
+  "freeDelivery": "Free delivery",
+  "deliveryFee": "Delivery {fee}",
+  "@deliveryFee": {
+    "placeholders": {
+      "fee": {
+        "type": "String"
+      }
+    }
+  },
+  "minOrder": "Min. order {amount}",
+  "@minOrder": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "etaRange": "{min}–{max} min",
+  "@etaRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "distanceKm": "{km} km",
+  "@distanceKm": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "ratingValue": "{rating}",
+  "@ratingValue": {
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      }
+    }
+  },
+  "storeCardSemantics": "{name}, {status}, {eta}, {fee}",
+  "@storeCardSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      },
+      "eta": {
+        "type": "String"
+      },
+      "fee": {
+        "type": "String"
+      }
+    }
+  },
+  "soldOut": "Sold out",
+  "customisable": "Customisable",
+  "popular": "Popular",
+  "addToCartLabel": "Add {item} to basket",
+  "@addToCartLabel": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "removeOneLabel": "Remove one {item}",
+  "@removeOneLabel": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "quantityLabel": "Quantity {count}",
+  "@quantityLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "discountBadge": "−{percent}%",
+  "@discountBadge": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "viewBasket": "View basket",
+  "basketItems": "{count, plural, =1{1 item} other{{count} items}}",
+  "@basketItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addMoreForMinimum": "Add {amount} more to order",
+  "@addMoreForMinimum": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "priceSubtotal": "Subtotal",
+  "priceDelivery": "Delivery",
+  "priceService": "Service fee",
+  "priceDiscount": "Discount",
+  "priceTotal": "Total",
+  "stepPlaced": "Order placed",
+  "stepPreparing": "Restaurant is preparing",
+  "stepReady": "Ready for pickup",
+  "stepOnTheWay": "On the way",
+  "stepDelivered": "Delivered",
+  "stepReadyToCollect": "Ready to collect",
+  "orderCancelled": "Order cancelled",
+  "stepSemantics": "Step {index} of {total}, {label}",
+  "@stepSemantics": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "deliveryPinTitle": "Your delivery code",
+  "deliveryPinHint": "Share this code with your rider only once your food is in your hands.",
+  "orderAccept": "Accept",
+  "orderMarkReady": "Mark ready",
+  "orderReadyIn": "Ready in {minutes} min",
+  "@orderReadyIn": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "orderItemsTotal": "{count, plural, =1{1 item} other{{count} items}} · {total}",
+  "@orderItemsTotal": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "tagLargeOrder": "Large order",
+  "tagAbshirDelivery": "Delivery by Abshir",
+  "tagOwnDelivery": "Own delivery",
+  "tagPickup": "Pickup",
+  "tagNeedsFix": "Needs fix",
+  "expiresIn": "expires in {time}",
+  "@expiresIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "statusOnline": "Online",
+  "statusOffline": "Offline",
+  "offlineBanner": "You're offline. Showing saved info.",
+  "offlineBannerPartner": "No connection. You could miss new orders.",
+  "errorGenericTitle": "Something went wrong",
+  "errorGenericBody": "Please try again in a moment.",
+  "errorNetwork": "Can't reach Abshir. Check your connection.",
+  "vsPrevious": "vs previous period",
+  "noDataYet": "Nothing yet",
+  "comingSoonTitle": "Coming soon",
+  "comingSoonBody": "This screen is planned and will arrive in a later build.",
+  "screenNotFound": "We couldn't find that page.",
+  "homeNearbyTitle": "Restaurants near you",
+  "homeEmptyTitle": "No restaurants here yet",
+  "homeEmptyBody": "We're adding kitchens in your area. Check back soon.",
+  "notificationsTitle": "Notifications",
+  "partnerTabNew": "New",
+  "partnerTabPreparing": "Preparing",
+  "partnerTabReady": "Ready",
+  "partnerEmptyTitle": "All caught up",
+  "partnerEmptyBody": "New orders will appear here with a sound alert.",
+  "riderGoOnline": "Go online",
+  "riderGoOffline": "Go offline",
+  "riderWaiting": "Looking for deliveries near you…",
+  "riderOfflineHint": "You're offline. Go online to start receiving deliveries."
+}

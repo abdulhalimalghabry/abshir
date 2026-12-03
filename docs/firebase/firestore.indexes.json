@@ -1,0 +1,65 @@
+{
+  "indexes": [
+    { "collectionGroup": "stores", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "zoneId", "order": "ASCENDING" }, { "fieldPath": "approval", "order": "ASCENDING" }, { "fieldPath": "geohash", "order": "ASCENDING" } ] },
+    { "collectionGroup": "stores", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "zoneId", "order": "ASCENDING" }, { "fieldPath": "cuisines", "arrayConfig": "CONTAINS" }, { "fieldPath": "geohash", "order": "ASCENDING" } ] },
+    { "collectionGroup": "stores", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "zoneId", "order": "ASCENDING" }, { "fieldPath": "searchTokens", "arrayConfig": "CONTAINS" }, { "fieldPath": "rating.avg", "order": "DESCENDING" } ] },
+    { "collectionGroup": "items", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "categoryId", "order": "ASCENDING" }, { "fieldPath": "sort", "order": "ASCENDING" } ] },
+    { "collectionGroup": "items", "queryScope": "COLLECTION_GROUP", "fields": [
+      { "fieldPath": "searchTokens", "arrayConfig": "CONTAINS" }, { "fieldPath": "isAvailable", "order": "ASCENDING" } ] },
+
+    { "collectionGroup": "orders", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "customerId", "order": "ASCENDING" }, { "fieldPath": "createdAt", "order": "DESCENDING" } ] },
+    { "collectionGroup": "orders", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "storeId", "order": "ASCENDING" }, { "fieldPath": "status", "order": "ASCENDING" }, { "fieldPath": "createdAt", "order": "ASCENDING" } ] },
+    { "collectionGroup": "orders", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "storeId", "order": "ASCENDING" }, { "fieldPath": "createdAt", "order": "DESCENDING" } ] },
+    { "collectionGroup": "orders", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "riderId", "order": "ASCENDING" }, { "fieldPath": "createdAt", "order": "DESCENDING" } ] },
+    { "collectionGroup": "orders", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "zoneId", "order": "ASCENDING" }, { "fieldPath": "status", "order": "ASCENDING" }, { "fieldPath": "createdAt", "order": "DESCENDING" } ] },
+    { "collectionGroup": "orders", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "zoneId", "order": "ASCENDING" }, { "fieldPath": "delivery.status", "order": "ASCENDING" }, { "fieldPath": "createdAt", "order": "ASCENDING" } ] },
+
+    { "collectionGroup": "riders", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "zoneId", "order": "ASCENDING" }, { "fieldPath": "online", "order": "ASCENDING" }, { "fieldPath": "geohash", "order": "ASCENDING" } ] },
+    { "collectionGroup": "riders", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "zoneId", "order": "ASCENDING" }, { "fieldPath": "approval", "order": "ASCENDING" }, { "fieldPath": "createdAt", "order": "ASCENDING" } ] },
+    { "collectionGroup": "offers", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "riderId", "order": "ASCENDING" }, { "fieldPath": "status", "order": "ASCENDING" }, { "fieldPath": "createdAt", "order": "DESCENDING" } ] },
+    { "collectionGroup": "offers", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "orderId", "order": "ASCENDING" }, { "fieldPath": "createdAt", "order": "DESCENDING" } ] },
+
+    { "collectionGroup": "refundRequests", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "storeId", "order": "ASCENDING" }, { "fieldPath": "status", "order": "ASCENDING" }, { "fieldPath": "createdAt", "order": "DESCENDING" } ] },
+    { "collectionGroup": "refundRequests", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "customerId", "order": "ASCENDING" }, { "fieldPath": "createdAt", "order": "DESCENDING" } ] },
+    { "collectionGroup": "refundRequests", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "zoneId", "order": "ASCENDING" }, { "fieldPath": "status", "order": "ASCENDING" }, { "fieldPath": "deadlineAt", "order": "ASCENDING" } ] },
+    { "collectionGroup": "tickets", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "from.uid", "order": "ASCENDING" }, { "fieldPath": "lastMessageAt", "order": "DESCENDING" } ] },
+    { "collectionGroup": "tickets", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "zoneId", "order": "ASCENDING" }, { "fieldPath": "status", "order": "ASCENDING" }, { "fieldPath": "lastMessageAt", "order": "DESCENDING" } ] },
+    { "collectionGroup": "reviews", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "storeId", "order": "ASCENDING" }, { "fieldPath": "visible", "order": "ASCENDING" }, { "fieldPath": "createdAt", "order": "DESCENDING" } ] },
+    { "collectionGroup": "campaigns", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "zoneId", "order": "ASCENDING" }, { "fieldPath": "isActive", "order": "ASCENDING" }, { "fieldPath": "sort", "order": "ASCENDING" } ] },
+    { "collectionGroup": "payouts", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "partyId", "order": "ASCENDING" }, { "fieldPath": "createdAt", "order": "DESCENDING" } ] },
+    { "collectionGroup": "payouts", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "status", "order": "ASCENDING" }, { "fieldPath": "createdAt", "order": "ASCENDING" } ] },
+    { "collectionGroup": "ledger", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "account", "order": "ASCENDING" }, { "fieldPath": "createdAt", "order": "DESCENDING" } ] },
+    { "collectionGroup": "paymentAttempts", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "orderId", "order": "ASCENDING" }, { "fieldPath": "createdAt", "order": "DESCENDING" } ] }
+  ],
+  "fieldOverrides": [
+    { "collectionGroup": "quotes", "fieldPath": "expiresAt", "ttl": true, "indexes": [] },
+    { "collectionGroup": "idempotency", "fieldPath": "expiresAt", "ttl": true, "indexes": [] },
+    { "collectionGroup": "paymentAttempts", "fieldPath": "rawResult", "indexes": [] },
+    { "collectionGroup": "orders", "fieldPath": "items", "indexes": [] }
+  ]
+}

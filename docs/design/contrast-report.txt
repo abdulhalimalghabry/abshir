@@ -1,0 +1,45 @@
+  AAA   11.64:1  text                     on bg                   
+  AAA   12.47:1  text                     on surface              
+  AAA   10.90:1  text                     on surface-sunken       
+  AA     5.68:1  text-muted               on bg                   
+  AA     6.08:1  text-muted               on surface              
+  AA     5.31:1  text-muted               on surface-sunken       
+  AA     4.95:1  text-subtle              on surface              
+  AAA   12.47:1  on-dark                  on surface-dark         
+  AAA    9.18:1  on-dark                  on surface-dark-raised  
+  AAA    8.05:1  on-dark-muted            on surface-dark         
+  AAA    7.76:1  secondary                on surface-dark         
+  AAA    4.77:1  accent                   on surface-dark         large
+  AA     4.77:1  on-accent                on accent               
+  AA     5.66:1  on-accent                on accent-pressed       
+  AA     5.09:1  accent-text              on surface              
+  AA     4.75:1  accent-text              on bg                   
+  AAA    7.46:1  on-accent-container      on accent-container     
+  AAA    7.76:1  on-secondary             on secondary            
+  AAA    8.69:1  on-secondary-container   on secondary-container  
+  AAA   12.47:1  price                    on surface              
+  AA     5.09:1  price-discount           on surface              
+  AA     4.95:1  price-old                on surface              
+  AA     5.62:1  danger                   on surface              
+  AA     5.25:1  danger                   on bg                   
+  AA     5.62:1  on-danger                on danger               
+  AAA    7.91:1  on-danger-container      on danger-container     
+  AA     5.86:1  success                  on surface              
+  AA     5.86:1  on-success               on success              
+  AAA    8.20:1  on-success-container     on success-container    
+  AAA    8.69:1  on-warning-container     on warning-container    
+  AA     6.48:1  info                     on surface              
+  AAA    9.17:1  on-info-container        on info-container       
+  PASS   3.73:1  border-input             on surface              ui
+  PASS   3.48:1  border-input             on bg                   ui
+  PASS  12.47:1  focus                    on surface              ui
+  PASS  11.64:1  focus                    on bg                   ui
+  PASS   4.77:1  focus                    on accent               ui
+  PASS   6.48:1  map-rider                on surface              ui
+  PASS  12.47:1  map-store                on surface              ui
+  AA     4.62:1  text-subtle              on bg                   
+  PASS   3.64:1  accent-strong            on surface              ui
+  PASS   3.40:1  accent-strong            on bg                   ui
+  AA     4.62:1  price-old                on bg                   
+
+  43 pairs, 0 failing AA

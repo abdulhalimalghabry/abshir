@@ -1,0 +1,17 @@
+name: abshir_workspace
+description: Abshir food delivery — monorepo root (Dart pub workspace).
+publish_to: 'none'
+environment:
+  sdk: ^3.13.5
+workspace:
+  - packages/core
+  - packages/data
+  - packages/ui
+  - packages/ui/example
+  - packages/l10n
+  - apps/customer
+  - apps/partner
+  - apps/rider
+  - apps/admin
+dev_dependencies:
+  lints: ^6.0.0

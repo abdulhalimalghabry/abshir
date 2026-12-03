@@ -1,0 +1,26 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "riderLocations": {
+      "$riderId": {
+        ".write": "auth != null && auth.uid === $riderId && auth.token.role != null && auth.token.role.rider === true",
+        ".read": "auth != null && (auth.uid === $riderId || (auth.token.role != null && auth.token.role.admin != null) || root.child('orderWatchers').child($riderId).child(auth.uid).val() === true)",
+        ".validate": "newData.hasChildren(['lat', 'lng', 'ts']) && newData.child('lat').isNumber() && newData.child('lat').val() >= -90 && newData.child('lat').val() <= 90 && newData.child('lng').isNumber() && newData.child('lng').val() >= -180 && newData.child('lng').val() <= 180 && newData.child('ts').val() === now",
+        "lat": { ".validate": "newData.isNumber()" },
+        "lng": { ".validate": "newData.isNumber()" },
+        "ts": { ".validate": "newData.isNumber()" },
+        "heading": { ".validate": "newData.isNumber()" },
+        "speed": { ".validate": "newData.isNumber()" },
+        "accuracy": { ".validate": "newData.isNumber()" },
+        "$other": { ".validate": false }
+      }
+    },
+    "orderWatchers": {
+      "$riderId": {
+        ".read": false,
+        ".write": false
+      }
+    }
+  }
+}

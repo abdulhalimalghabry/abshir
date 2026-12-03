@@ -1,0 +1,6 @@
+arb-dir: lib/arb
+template-arb-file: app_en.arb
+output-dir: lib/src/generated
+output-localization-file: ab_localizations.dart
+output-class: AbL10n
+nullable-getter: false
